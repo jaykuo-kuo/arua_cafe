@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA Café & BRUNCH | 尋回晨曦的溫度，一口喚醒感官的盛宴</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- AlpineJS CDN (v3) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coffee: {
+                            50: '#FDFBF7',
+                            100: '#F3EFE6',
+                            200: '#E6DCC8',
+                            300: '#D5C3A6',
+                            600: '#8C6A46',
+                            800: '#5A4027',
+                            950: '#2A1D13',
+                        },
+                        accent: {
+                            olive: '#4E5E4E',
+                            terracotta: '#C07B65',
+                            cream: '#FAF6EF'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'steam': 'steam 4s ease-in-out infinite',
+                        'dripping': 'dripping 1.5s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-10px) rotate(2deg)' },
+                        },
+                        steam: {
+                            '0%': { transform: 'translateY(5px) scaleX(0.8)', opacity: '0' },
+                            '50%': { transform: 'translateY(-15px) scaleX(1.2)', opacity: '0.6' },
+                            '100%': { transform: 'translateY(-30px) scaleX(0.8)', opacity: '0' },
+                        },
+                        dripping: {
+                            '0%': { transform: 'translateY(0) scaleY(1)', opacity: '1' },
+                            '70%': { transform: 'translateY(24px) scaleY(1.5)', opacity: '1' },
+                            '100%': { transform: 'translateY(28px) scaleY(0.1)', opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F3EFE6;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #8C6A46;
+            border-radius: 3px;
+        }
+        .blur-backdrop {
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="bg-coffee-50 text-coffee-950 font-sans antialiased overflow-x-hidden custom-scrollbar"
+      x-data="{ 
+         bookingModalOpen: false, 
+         selectedCategory: 'brunch',
+         brewingState: 'idle', /* idle, brewing, done */
+         plateBread: 'sourdough', /* sourdough, brioche, croissant */
+         plateProtein: 'salmon', /* salmon, chicken, beef */
+         plateSide: 'avocado', /* avocado, egg, truffle */
+         couponUnlocked: false,
+         showSuccessToast: false,
+         toastMessage: ''
+      }">
+
+    <!-- NAVIGATION BAR -->
+    <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-coffee-50/80 blur-backdrop border-b border-coffee-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2 group">
+                    <span class="font-serif text-2xl lg:text-3xl font-extrabold tracking-widest text-coffee-800 group-hover:text-accent-terracotta transition-colors duration-300">AURA</span>
+                    <span class="text-xs bg-accent-olive text-white px-2 py-0.5 rounded-full uppercase tracking-wider scale-90">Café</span>
+                </a>
+
+                <!-- Desktop Nav Items -->
+                <div class="hidden md:flex items-center gap-8 font-medium text-sm tracking-wider uppercase text-coffee-800">
+                    <a href="#concept" class="hover:text-accent-terracotta transition-colors duration-200">品牌理念</a>
+                    <a href="#drip-game" class="hover:text-accent-terracotta transition-colors duration-200 flex items-center gap-1.5">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-terracotta opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-accent-terracotta"></span>
+                        </span>
+                        手沖工坊
+                    </a>
+                    <a href="#plate-builder" class="hover:text-accent-terracotta transition-colors duration-200">客製拼盤</a>
+                    <a href="#menu" class="hover:text-accent-terracotta transition-colors duration-200">盛宴餐單</a>
+                    <a href="#reviews" class="hover:text-accent-terracotta transition-colors duration-200">饕客迴響</a>
+                </div>
+
+                <!-- CTA Button -->
+                <div class="flex items-center gap-4">
+                    <button @click="bookingModalOpen = true" class="relative group overflow-hidden bg-coffee-800 text-white font-medium px-6 py-3 rounded-full text-sm tracking-wider transition-all duration-300 hover:shadow-xl hover:shadow-coffee-800/20 active:scale-95">
+                        <span class="relative z-10 flex items-center gap-2">
+                            <i class="fa-regular fa-calendar-check text-xs"></i> 席位預約
+                        </span>
+                        <div class="absolute inset-0 bg-gradient-to-r from-accent-terracotta to-amber-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="relative min-h-screen pt-24 pb-12 flex items-center justify-center overflow-hidden bg-gradient-to-b from-coffee-100 to-coffee-50">
+        <!-- SVG Decorative backgrounds -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="absolute top-10 left-10 w-64 h-64 text-coffee-800" fill="currentColor" viewBox="0 0 100 100">
+                <path d="M30,50 Q40,30 50,50 T70,50" stroke="currentColor" stroke-width="2" fill="none" />
+            </svg>
+            <div class="absolute bottom-20 right-10 w-96 h-96 rounded-full bg-accent-olive/20 blur-3xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Text Area (Left) -->
+                <div class="lg:col-span-6 space-y-8 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-coffee-200/50 border border-coffee-300 text-coffee-800 text-xs font-semibold uppercase tracking-widest mx-auto lg:mx-0">
+                        <i class="fa-solid fa-mug-hot animate-bounce"></i> 質感美學 · 晨光獻禮
+                    </div>
+                    
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-black text-coffee-950 leading-tight">
+                        尋回晨曦的溫度，<br>
+                        <span class="text-accent-terracotta relative">
+                            一口喚醒
+                            <svg class="absolute left-0 -bottom-2 w-full h-3 text-accent-terracotta/40" viewBox="0 0 100 10" preserveAspectRatio="none">
+                                <path d="M0,5 Q50,10 100,5" stroke="currentColor" stroke-width="4" fill="none"></path>
+                            </svg>
+                        </span>
+                        感官的盛宴。
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-coffee-800 leading-relaxed max-w-xl mx-auto lg:mx-0 font-light">
+                        在 AURA，我們深信每一杯手沖精品咖啡、每一盤溫熱的酸種歐姆蛋，都是對美好生活的崇高致敬。嚴選在地無毒契作食材，以匠人之心溫柔焙製。
+                    </p>
+
+                    <!-- Interactive CTAs -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                        <a href="#plate-builder" class="w-full sm:w-auto text-center bg-accent-olive text-white font-bold px-8 py-4 rounded-full shadow-lg hover:shadow-accent-olive/30 hover:-translate-y-0.5 transition-all duration-300">
+                            打造我的專屬餐盤 <i class="fa-solid fa-utensils ml-1.5"></i>
+                        </a>
+                        <a href="#drip-game" class="w-full sm:w-auto text-center border-2 border-coffee-800 text-coffee-800 font-bold px-8 py-4 rounded-full hover:bg-coffee-800 hover:text-white transition-all duration-300">
+                            解鎖九折優惠券 <i class="fa-solid fa-mug-saucer ml-1.5"></i>
+                        </a>
+                    </div>
+
+                    <!-- Trust indicators -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-coffee-200 max-w-md mx-auto lg:mx-0 text-center lg:text-left">
+                        <div>
+                            <div class="font-serif text-2xl lg:text-3xl font-bold text-coffee-800">100%</div>
+                            <div class="text-xs text-coffee-600 mt-1">單一產區手沖豆</div>
+                        </div>
+                        <div>
+                            <div class="font-serif text-2xl lg:text-3xl font-bold text-coffee-800">4.9 ★</div>
+                            <div class="text-xs text-coffee-600 mt-1">萬名饕客滿意度</div>
+                        </div>
+                        <div>
+                            <div class="font-serif text-2xl lg:text-3xl font-bold text-coffee-800">12h+</div>
+                            <div class="text-xs text-coffee-600 mt-1">低溫發酵天然酸種</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphic/Visual Area (Right) -->
+                <div class="lg:col-span-6 relative">
+                    <!-- Elegant Frame with Floating Elements -->
+                    <div class="relative mx-auto max-w-lg lg:max-w-none">
+                        <!-- Main Visual (Realistic Coffee and Brunch image) -->
+                        <div class="relative z-10 rounded-[2.5rem] overflow-hidden shadow-2xl border-4 border-white aspect-[4/5] sm:aspect-square md:aspect-[4/3] lg:aspect-[4/5]">
+                            <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=1200&q=80" 
+                                 alt="AURA Coffee and Brunch Exquisite Platter" 
+                                 class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
+                                 onerror="this.src='https://placehold.co/800x1000/F3EFE6/5A4027?text=Artisanal+Brunch'">
+                            <!-- Glassmorphism Floating Tag -->
+                            <div class="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-white/70 blur-backdrop border border-white/20 shadow-lg flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-xl bg-accent-olive flex items-center justify-center text-white">
+                                        <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-serif font-bold text-coffee-950 text-sm">今日主廚特薦</h4>
+                                        <p class="text-xs text-coffee-800">煙燻挪威鮭魚酪梨酸種</p>
+                                    </div>
+                                </div>
+                                <span class="text-accent-terracotta font-serif font-bold">$340</span>
+                            </div>
+                        </div>
+
+                        <!-- Secondary Overlapping Visual (Premium Espresso) -->
+                        <div class="absolute -bottom-10 -left-10 w-44 h-44 sm:w-52 sm:h-52 z-20 rounded-full overflow-hidden border-8 border-coffee-50 shadow-xl hidden sm:block animate-float">
+                            <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80" 
+                                 alt="Creamy Latte Art" 
+                                 class="w-full h-full object-cover"
+                                 onerror="this.src='https://placehold.co/400x400/F3EFE6/5A4027?text=Espresso'">
+                        </div>
+
+                        <!-- Accent Floating SVGs -->
+                        <div class="absolute -top-6 -right-6 w-24 h-24 text-accent-terracotta/30 z-0 pointer-events-none">
+                            <svg class="w-full h-full" viewBox="0 0 100 100" fill="currentColor">
+                                <path d="M50 15 C 55 40, 80 45, 85 50 C 80 55, 55 60, 50 85 C 45 60, 20 55, 15 50 C 20 45, 45 40, 50 15 Z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- INTERACTIVE drip-game / COFFEE GAME -->
+    <section id="drip-game" class="py-20 bg-coffee-950 text-coffee-100 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(90,64,39,0.3),transparent)]"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-accent-terracotta uppercase tracking-widest text-sm font-semibold block mb-2">手沖美學互動體驗</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6">沖煮你的早晨儀式</h2>
+                <p class="text-coffee-300 font-light leading-relaxed">
+                    點擊按鈕，啟動職人沖煮程序。看著黃金比例的水溫與流速溫柔包覆剛磨好的精品豆，一滴滴淬煉出焦糖與花香的完美韻味。完成沖煮即可領取神祕優惠！
+                </p>
+            </div>
+
+            <!-- Game Board Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- SVG Brewing Rig Area (Left/Center) -->
+                <div class="lg:col-span-7 flex justify-center items-center">
+                    <div class="bg-coffee-900/50 p-8 sm:p-12 rounded-[2.5rem] border border-coffee-800 max-w-md w-full relative">
+                        <!-- Sound option (visual cue only) -->
+                        <div class="absolute top-4 right-4 text-xs text-coffee-400 bg-coffee-950 px-2.5 py-1 rounded-full border border-coffee-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-volume-high"></i> 香氣音效已啟動
+                        </div>
+
+                        <!-- Main Interactive SVG -->
+                        <svg id="brewing-svg" class="w-full h-80" viewBox="0 0 200 240">
+                            <!-- Water Kettle (Top Left) -->
+                            <g transform="translate(15, 30)">
+                                <!-- Water Drip Stream -->
+                                <path x-show="brewingState === 'brewing'" 
+                                      d="M45,20 Q60,25 75,35" 
+                                      stroke="#E6DCC8" 
+                                      stroke-width="1.5" 
+                                      fill="none" 
+                                      stroke-dasharray="3,3" 
+                                      class="animate-pulse" />
+                                
+                                <!-- Kettle Body -->
+                                <path d="M10,15 L40,15 L45,35 L12,35 Z" fill="#5A4027" stroke="#8C6A46" stroke-width="1.5" />
+                                <path d="M40,15 Q50,15 45,20" stroke="#8C6A46" stroke-width="2" fill="none" />
+                                <!-- Kettle Handle -->
+                                <path d="M10,20 Q2,20 10,32" stroke="#8C6A46" stroke-width="2" fill="none" />
+                            </g>
+
+                            <!-- V60 Dripper & Filter (Center) -->
+                            <g transform="translate(85, 60)">
+                                <!-- Coffee Powder in Filter -->
+                                <polygon points="15,10 45,10 30,35" fill="#2A1D13" />
+                                <!-- V60 Glass Cone -->
+                                <polygon points="10,5 50,5 30,40" fill="none" stroke="#E6DCC8" stroke-width="2" stroke-linejoin="round" />
+                                <!-- Dripper Base holder -->
+                                <line x1="5" y1="5" x2="55" y2="5" stroke="#8C6A46" stroke-width="3" stroke-linecap="round" />
+
+                                <!-- Swirling Water in Filter during brewing -->
+                                <ellipse x-show="brewingState === 'brewing'" cx="30" cy="12" rx="10" ry="2" fill="#8C6A46" class="animate-ping" />
+
+                                <!-- Steam coming off the Filter -->
+                                <g x-show="brewingState === 'brewing'" class="animate-steam" style="transform-origin: 30px 0px;">
+                                    <path d="M28,-10 Q25,-18 32,-25" stroke="#FAF6EF" stroke-width="1" fill="none" opacity="0.5"/>
+                                    <path d="M32,-10 Q35,-18 28,-25" stroke="#FAF6EF" stroke-width="1" fill="none" opacity="0.5"/>
+                                </g>
+                            </g>
+
+                            <!-- Falling Coffee Drops -->
+                            <g transform="translate(115, 100)">
+                                <circle x-show="brewingState === 'brewing'" cx="0" cy="5" r="2.5" fill="#8C6A46" class="animate-dripping" />
+                            </g>
+
+                            <!-- Server / Coffee Carafe (Bottom) -->
+                            <g transform="translate(85, 135)">
+                                <!-- Carafe Handle -->
+                                <path d="M15,15 Q5,15 10,35" stroke="#E6DCC8" stroke-width="2.5" fill="none" />
+                                <!-- Glass Carafe Body -->
+                                <path d="M15,10 L45,10 L50,45 A 5,5 0 0 1 45,50 L15,50 A 5,5 0 0 1 10,45 Z" fill="none" stroke="#E6DCC8" stroke-width="2" />
+                                
+                                <!-- Rising Coffee Liquid inside Carafe -->
+                                <path x-show="brewingState === 'brewing' || brewingState === 'done'" 
+                                      :d="brewingState === 'brewing' ? 'M12,45 L48,45 L46,50 L14,50 Z' : 'M11,35 L49,35 L48,50 L12,50 Z'"
+                                      fill="#5A4027" 
+                                      class="transition-all duration-1000 ease-out" />
+                                
+                                <!-- Steam from Server -->
+                                <g x-show="brewingState === 'done'" class="animate-steam">
+                                    <path d="M25,-15 Q22,-25 28,-35" stroke="#FAF6EF" stroke-width="1" fill="none" opacity="0.6"/>
+                                    <path d="M35,-15 Q38,-25 32,-35" stroke="#FAF6EF" stroke-width="1" fill="none" opacity="0.6"/>
+                                </g>
+                            </g>
+                        </svg>
+
+                        <!-- Progress Bar / Status -->
+                        <div class="mt-6 text-center space-y-3">
+                            <div class="text-sm font-semibold tracking-wider">
+                                <span x-show="brewingState === 'idle'" class="text-coffee-300">準備就緒，待客沖煮</span>
+                                <span x-show="brewingState === 'brewing'" class="text-accent-terracotta animate-pulse">精準悶蒸與萃取中... (85% 水位)</span>
+                                <span x-show="brewingState === 'done'" class="text-green-400"><i class="fa-solid fa-circle-check"></i> 沖煮完成！香氣滿溢</span>
+                            </div>
+                            
+                            <!-- Custom Loading Bar -->
+                            <div class="w-full bg-coffee-950 h-2 rounded-full overflow-hidden border border-coffee-800">
+                                <div class="bg-accent-terracotta h-full transition-all duration-10000"
+                                     :class="brewingState === 'brewing' ? 'w-full duration-[3000ms]' : (brewingState === 'done' ? 'w-full' : 'w-0')"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Controls & Coupon Reveal (Right) -->
+                <div class="lg:col-span-5 space-y-6">
+                    <h3 class="font-serif text-2xl lg:text-3xl font-bold text-white">用香氣領取今日幸運券</h3>
+                    <p class="text-coffee-300 font-light text-sm leading-relaxed">
+                        我們精選自衣索比亞耶加雪菲的日曬精品，擁有明亮的柑橘與茉莉花香。親自點擊「啟動手沖」，體驗咖啡在您掌心綻放的瞬間。
+                    </p>
+
+                    <!-- Play button -->
+                    <div x-show="brewingState === 'idle'">
+                        <button @click="brewingState = 'brewing'; setTimeout(() => { brewingState = 'done'; couponUnlocked = true; }, 3000)" 
+                                class="w-full sm:w-auto bg-accent-terracotta text-white font-bold px-8 py-4 rounded-full shadow-lg hover:shadow-accent-terracotta/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-300 flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-play"></i> 點我開始手沖沖煮
+                        </button>
+                    </div>
+
+                    <div x-show="brewingState === 'brewing'">
+                        <button disabled class="w-full sm:w-auto cursor-not-allowed bg-coffee-800 text-coffee-400 font-bold px-8 py-4 rounded-full flex items-center justify-center gap-3">
+                            <svg class="animate-spin h-5 w-5 text-accent-terracotta" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            正在精心萃取美味...
+                        </button>
+                    </div>
+
+                    <!-- Coupon Card (Hidden by default, unlocks after drip finishes) -->
+                    <div x-show="couponUnlocked"
+                         x-transition:enter="transition ease-out duration-700 transform"
+                         x-transition:enter-start="opacity-0 scale-95 translate-y-4"
+                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                         class="bg-gradient-to-br from-coffee-100 to-white text-coffee-950 p-6 rounded-3xl shadow-2xl border-2 border-accent-terracotta relative overflow-hidden">
+                        
+                        <!-- Decorative Ticket Edge -->
+                        <div class="absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-coffee-950"></div>
+                        <div class="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-coffee-950"></div>
+
+                        <div class="text-center relative z-10">
+                            <div class="text-xs uppercase tracking-widest text-accent-olive font-bold mb-1">感謝參與 · 職人手沖解鎖</div>
+                            <h4 class="font-serif text-3xl font-black text-accent-terracotta tracking-wider mb-2">9折優惠代碼</h4>
+                            
+                            <!-- Promo code box -->
+                            <div class="bg-coffee-100 py-3 px-6 rounded-2xl border border-coffee-200 inline-flex items-center gap-3 my-3">
+                                <span class="font-mono text-xl font-bold tracking-widest text-coffee-800 select-all" id="coupon-code">AURABREW10</span>
+                                <button @click="document.execCommand('copy'); showSuccessToast = true; toastMessage = '優惠碼已複製到剪貼簿！'" 
+                                        class="text-coffee-600 hover:text-accent-terracotta active:scale-90 transition-transform">
+                                    <i class="fa-regular fa-copy text-lg"></i>
+                                </button>
+                            </div>
+
+                            <p class="text-xs text-coffee-600 mt-2">適用於任何咖啡與輕食拼盤，歡迎結帳時出示。</p>
+                            
+                            <div class="mt-4 flex gap-2 justify-center">
+                                <button @click="bookingModalOpen = true" class="bg-accent-olive text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-accent-olive/90 transition-colors">
+                                    立刻訂席享折扣
+                                </button>
+                                <button @click="brewingState = 'idle'; couponUnlocked = false;" class="text-xs text-coffee-600 border border-coffee-300 px-4 py-2 rounded-full hover:bg-coffee-50 transition-colors">
+                                    重新體驗
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE PLATE BUILDER SECTION -->
+    <section id="plate-builder" class="py-24 bg-coffee-100 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-accent-olive uppercase tracking-widest text-sm font-semibold block mb-2">My Own Platter</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-coffee-950 mb-6">打造您的完美餐盤</h2>
+                <p class="text-coffee-800 font-light">
+                    自由組合主食、蛋白質與配菜，看看您的黃金拼盤在視覺上的絕美呈現，並且掌握最精確的營養標示與客製化金額。
+                </p>
+            </div>
+
+            <!-- Builder Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
+                
+                <!-- Left panel: Selection Controls -->
+                <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-[2rem] border border-coffee-200/60 shadow-xl flex flex-col justify-between space-y-8">
+                    
+                    <!-- Bread choice -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-coffee-600 font-bold mb-4">1. 選擇主食（澱粉能量）</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button @click="plateBread = 'sourdough'" 
+                                    :class="plateBread === 'sourdough' ? 'border-accent-terracotta bg-coffee-100/50 text-accent-terracotta ring-2 ring-accent-terracotta/20' : 'border-coffee-200 hover:border-coffee-400 bg-white'"
+                                    class="border-2 p-3 rounded-2xl transition-all duration-300 text-left relative flex flex-col justify-between">
+                                <span class="font-serif font-bold text-sm">天然酸種麵包</span>
+                                <span class="text-xs text-coffee-600 mt-1">$80 | 180卡</span>
+                                <div x-show="plateBread === 'sourdough'" class="absolute top-2 right-2 text-accent-terracotta"><i class="fa-solid fa-circle-check"></i></div>
+                            </button>
+                            <button @click="plateBread = 'brioche'" 
+                                    :class="plateBread === 'brioche' ? 'border-accent-terracotta bg-coffee-100/50 text-accent-terracotta ring-2 ring-accent-terracotta/20' : 'border-coffee-200 hover:border-coffee-400 bg-white'"
+                                    class="border-2 p-3 rounded-2xl transition-all duration-300 text-left relative flex flex-col justify-between">
+                                <span class="font-serif font-bold text-sm">炙烤布里歐</span>
+                                <span class="text-xs text-coffee-600 mt-1">$100 | 250卡</span>
+                                <div x-show="plateBread === 'brioche'" class="absolute top-2 right-2 text-accent-terracotta"><i class="fa-solid fa-circle-check"></i></div>
+                            </button>
+                            <button @click="plateBread = 'croissant'" 
+                                    :class="plateBread === 'croissant' ? 'border-accent-terracotta bg-coffee-100/50 text-accent-terracotta ring-2 ring-accent-terracotta/20' : 'border-coffee-200 hover:border-coffee-400 bg-white'"
+                                    class="border-2 p-3 rounded-2xl transition-all duration-300 text-left relative flex flex-col justify-between">
+                                <span class="font-serif font-bold text-sm">楓糖可頌</span>
+                                <span class="text-xs text-coffee-600 mt-1">$90 | 290卡</span>
+                                <div x-show="plateBread === 'croissant'" class="absolute top-2 right-2 text-accent-terracotta"><i class="fa-solid fa-circle-check"></i></div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Protein choice -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-coffee-600 font-bold mb-4">2. 主廚蛋白質</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button @click="plateProtein = 'salmon'" 
+                                    :class="plateProtein === 'salmon' ? 'border-accent-terracotta bg-coffee-100/50 text-accent-terracotta ring-2 ring-accent-terracotta/20' : 'border-coffee-200 hover:border-coffee-400 bg-white'"
+                                    class="border-2 p-3 rounded-2xl transition-all duration-300 text-left relative flex flex-col justify-between">
+                                <span class="font-serif font-bold text-sm">挪威煙燻鮭魚</span>
+                                <span class="text-xs text-coffee-600 mt-1">$160 | 120卡</span>
+                                <div x-show="plateProtein === 'salmon'" class="absolute top-2 right-2 text-accent-terracotta"><i class="fa-solid fa-circle-check"></i></div>
+                            </button>
+                            <button @click="plateProtein = 'chicken'" 
+                                    :class="plateProtein === 'chicken' ? 'border-accent-terracotta bg-coffee-100/50 text-accent-terracotta ring-2 ring-accent-terracotta/20' : 'border-coffee-200 hover:border-coffee-400 bg-white'"
+                                    class="border-2 p-3 rounded-2xl transition-all duration-300 text-left relative flex flex-col justify-between">
+                                <span class="font-serif font-bold text-sm">舒肥嫩雞胸</span>
+                                <span class="text-xs text-coffee-600 mt-1">$120 | 150卡</span>
+                                <div x-show="plateProtein === 'chicken'" class="absolute top-2 right-2 text-accent-terracotta"><i class="fa-solid fa-circle-check"></i></div>
+                            </button>
+                            <button @click="plateProtein = 'beef'" 
+                                    :class="plateProtein === 'beef' ? 'border-accent-terracotta bg-coffee-100/50 text-accent-terracotta ring-2 ring-accent-terracotta/20' : 'border-coffee-200 hover:border-coffee-400 bg-white'"
+                                    class="border-2 p-3 rounded-2xl transition-all duration-300 text-left relative flex flex-col justify-between">
+                                <span class="font-serif font-bold text-sm">爐烤無骨牛小排</span>
+                                <span class="text-xs text-coffee-600 mt-1">$220 | 280卡</span>
+                                <div x-show="plateProtein === 'beef'" class="absolute top-2 right-2 text-accent-terracotta"><i class="fa-solid fa-circle-check"></i></div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Side/Extra choice -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-coffee-600 font-bold mb-4">3. 靈魂精選配料</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button @click="plateSide = 'avocado'" 
+                                    :class="plateSide === 'avocado' ? 'border-accent-terracotta bg-coffee-100/50 text-accent-terracotta ring-2 ring-accent-terracotta/20' : 'border-coffee-200 hover:border-coffee-400 bg-white'"
+                                    class="border-2 p-3 rounded-2xl transition-all duration-300 text-left relative flex flex-col justify-between">
+                                <span class="font-serif font-bold text-sm">新鮮現切酪梨</span>
+                                <span class="text-xs text-coffee-600 mt-1">$80 | 160卡</span>
+                                <div x-show="plateSide === 'avocado'" class="absolute top-2 right-2 text-accent-terracotta"><i class="fa-solid fa-circle-check"></i></div>
+                            </button>
+                            <button @click="plateSide = 'egg'" 
+                                    :class="plateSide === 'egg' ? 'border-accent-terracotta bg-coffee-100/50 text-accent-terracotta ring-2 ring-accent-terracotta/20' : 'border-coffee-200 hover:border-coffee-400 bg-white'"
+                                    class="border-2 p-3 rounded-2xl transition-all duration-300 text-left relative flex flex-col justify-between">
+                                <span class="font-serif font-bold text-sm">溫泉蛋佐黑松露</span>
+                                <span class="text-xs text-coffee-600 mt-1">$60 | 90卡</span>
+                                <div x-show="plateSide === 'egg'" class="absolute top-2 right-2 text-accent-terracotta"><i class="fa-solid fa-circle-check"></i></div>
+                            </button>
+                            <button @click="plateSide = 'truffle'" 
+                                    :class="plateSide === 'truffle' ? 'border-accent-terracotta bg-coffee-100/50 text-accent-terracotta ring-2 ring-accent-terracotta/20' : 'border-coffee-200 hover:border-coffee-400 bg-white'"
+                                    class="border-2 p-3 rounded-2xl transition-all duration-300 text-left relative flex flex-col justify-between">
+                                <span class="font-serif font-bold text-sm">松露野菇沙拉</span>
+                                <span class="text-xs text-coffee-600 mt-1">$70 | 85卡</span>
+                                <div x-show="plateSide === 'truffle'" class="absolute top-2 right-2 text-accent-terracotta"><i class="fa-solid fa-circle-check"></i></div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Nutrition & Pricing Stats -->
+                    <div class="border-t border-coffee-200 pt-6 mt-6">
+                        <div class="flex justify-between items-center text-sm text-coffee-600 mb-2">
+                            <span>預計總熱量：</span>
+                            <span class="font-bold text-coffee-950 font-mono">
+                                <span x-text="(plateBread === 'sourdough' ? 180 : (plateBread === 'brioche' ? 250 : 290)) + 
+                                             (plateProtein === 'salmon' ? 120 : (plateProtein === 'chicken' ? 150 : 280)) + 
+                                             (plateSide === 'avocado' ? 160 : (plateSide === 'egg' ? 90 : 85))"></span> kcal
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-end">
+                            <div>
+                                <span class="text-xs text-coffee-600 block">專屬拼盤單點價</span>
+                                <span class="font-serif text-3xl font-black text-accent-terracotta">
+                                    $<span x-text="(plateBread === 'sourdough' ? 80 : (plateBread === 'brioche' ? 100 : 90)) + 
+                                                  (plateProtein === 'salmon' ? 160 : (plateProtein === 'chicken' ? 120 : 220)) + 
+                                                  (plateSide === 'avocado' ? 80 : (plateSide === 'egg' ? 60 : 70))"></span>
+                                </span>
+                            </div>
+                            <button @click="bookingModalOpen = true" class="bg-coffee-800 text-white font-semibold py-3 px-6 rounded-full text-sm hover:bg-accent-terracotta transition-colors duration-300 flex items-center gap-2">
+                                立即預定此餐盤 <i class="fa-solid fa-circle-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right panel: Interactive Visual Plate Rendering -->
+                <div class="lg:col-span-7 bg-coffee-200/40 rounded-[2rem] border border-coffee-200/80 p-8 flex flex-col justify-center items-center relative overflow-hidden">
+                    <div class="absolute top-4 left-6 text-xs text-coffee-600 font-bold uppercase tracking-widest"><i class="fa-solid fa-eye"></i> 即時視覺拼盤預覽</div>
+                    
+                    <!-- Ceramic Plate Area -->
+                    <div class="relative w-72 h-72 sm:w-96 sm:h-96 md:w-[28rem] md:h-[28rem] rounded-full bg-white shadow-2xl border-8 border-coffee-100 flex items-center justify-center transition-transform duration-500 hover:scale-105">
+                        
+                        <!-- Inner Embossed Ring of the Plate -->
+                        <div class="w-10/12 h-10/12 rounded-full border-2 border-dashed border-coffee-200 flex items-center justify-center relative bg-stone-50/50">
+                            
+                            <!-- BREAD COMPONENT -->
+                            <div class="absolute z-10 w-28 sm:w-36 md:w-44 transition-all duration-500 ease-out"
+                                 :class="{
+                                     'translate-x-0 translate-y-0': true,
+                                 }">
+                                <!-- Sourdough -->
+                                <div x-show="plateBread === 'sourdough'" class="transition duration-500 transform scale-100 hover:scale-105">
+                                    <img src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=300&q=80" 
+                                         class="rounded-2xl object-cover w-full h-24 sm:h-32 shadow-md border-2 border-coffee-200" 
+                                         alt="Sourdough"
+                                         onerror="this.src='https://placehold.co/150x120/E6DCC8/5A4027?text=Sourdough'">
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-coffee-800 text-white text-[10px] px-2 py-0.5 rounded-full font-serif shadow">酸種麵包</span>
+                                </div>
+                                <!-- Brioche -->
+                                <div x-show="plateBread === 'brioche'" class="transition duration-500 transform scale-100 hover:scale-105">
+                                    <img src="https://images.unsplash.com/photo-1607958996333-41aef7caefaa?auto=format&fit=crop&w=300&q=80" 
+                                         class="rounded-2xl object-cover w-full h-24 sm:h-32 shadow-md border-2 border-coffee-200" 
+                                         alt="Brioche"
+                                         onerror="this.src='https://placehold.co/150x120/E6DCC8/5A4027?text=Brioche'">
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-coffee-800 text-white text-[10px] px-2 py-0.5 rounded-full font-serif shadow">炙烤布里歐</span>
+                                </div>
+                                <!-- Croissant -->
+                                <div x-show="plateBread === 'croissant'" class="transition duration-500 transform scale-100 hover:scale-105">
+                                    <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=300&q=80" 
+                                         class="rounded-2xl object-cover w-full h-24 sm:h-32 shadow-md border-2 border-coffee-200" 
+                                         alt="Croissant"
+                                         onerror="this.src='https://placehold.co/150x120/E6DCC8/5A4027?text=Croissant'">
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-coffee-800 text-white text-[10px] px-2 py-0.5 rounded-full font-serif shadow">楓糖可頌</span>
+                                </div>
+                            </div>
+
+                            <!-- PROTEIN COMPONENT -->
+                            <div class="absolute z-20 w-24 sm:w-32 md:w-36 transition-all duration-500 ease-out"
+                                 style="transform: translate(60px, -20px);">
+                                <!-- Smoked Salmon -->
+                                <div x-show="plateProtein === 'salmon'" class="transition duration-500 transform scale-100 hover:scale-105">
+                                    <img src="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=300&q=80" 
+                                         class="rounded-full object-cover w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 shadow-lg border-2 border-accent-terracotta" 
+                                         alt="Smoked Salmon"
+                                         onerror="this.src='https://placehold.co/150x150/E6DCC8/5A4027?text=Salmon'">
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-accent-terracotta text-white text-[10px] px-2 py-0.5 rounded-full font-serif shadow">挪威煙燻鮭魚</span>
+                                </div>
+                                <!-- Chicken -->
+                                <div x-show="plateProtein === 'chicken'" class="transition duration-500 transform scale-100 hover:scale-105">
+                                    <img src="https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=300&q=80" 
+                                         class="rounded-full object-cover w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 shadow-lg border-2 border-coffee-300" 
+                                         alt="Sous Vide Chicken"
+                                         onerror="this.src='https://placehold.co/150x150/E6DCC8/5A4027?text=Chicken'">
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-accent-olive text-white text-[10px] px-2 py-0.5 rounded-full font-serif shadow">舒肥嫩雞胸</span>
+                                </div>
+                                <!-- Beef -->
+                                <div x-show="plateProtein === 'beef'" class="transition duration-500 transform scale-100 hover:scale-105">
+                                    <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=300&q=80" 
+                                         class="rounded-full object-cover w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 shadow-lg border-2 border-amber-950" 
+                                         alt="Roasted Beef"
+                                         onerror="this.src='https://placehold.co/150x150/E6DCC8/5A4027?text=Beef'">
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-coffee-950 text-white text-[10px] px-2 py-0.5 rounded-full font-serif shadow">無骨牛小排</span>
+                                </div>
+                            </div>
+
+                            <!-- SIDE COMPONENT -->
+                            <div class="absolute z-30 w-24 sm:w-32 md:w-36 transition-all duration-500 ease-out"
+                                 style="transform: translate(-30px, 60px);">
+                                <!-- Avocado -->
+                                <div x-show="plateSide === 'avocado'" class="transition duration-500 transform scale-100 hover:scale-105">
+                                    <img src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=300&q=80" 
+                                         class="rounded-full object-cover w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 shadow-lg border-2 border-green-700" 
+                                         alt="Avocado"
+                                         onerror="this.src='https://placehold.co/120x120/E6DCC8/5A4027?text=Avocado'">
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-green-700 text-white text-[10px] px-2 py-0.5 rounded-full font-serif shadow">鮮切酪梨</span>
+                                </div>
+                                <!-- Truffle Egg -->
+                                <div x-show="plateSide === 'egg'" class="transition duration-500 transform scale-100 hover:scale-105">
+                                    <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=300&q=80" 
+                                         class="rounded-full object-cover w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 shadow-lg border-2 border-amber-400" 
+                                         alt="Truffle Egg"
+                                         onerror="this.src='https://placehold.co/120x120/E6DCC8/5A4027?text=Truffle+Egg'">
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-[10px] px-2 py-0.5 rounded-full font-serif shadow">松露溫泉蛋</span>
+                                </div>
+                                <!-- Salad -->
+                                <div x-show="plateSide === 'truffle'" class="transition duration-500 transform scale-100 hover:scale-105">
+                                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=300&q=80" 
+                                         class="rounded-full object-cover w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 shadow-lg border-2 border-emerald-600" 
+                                         alt="Salad"
+                                         onerror="this.src='https://placehold.co/120x120/E6DCC8/5A4027?text=Salad'">
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-emerald-700 text-white text-[10px] px-2 py-0.5 rounded-full font-serif shadow">野菇沙拉</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SIGNATURE MENU SECTION -->
+    <section id="menu" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
+                <div class="max-w-xl">
+                    <span class="text-accent-terracotta uppercase tracking-widest text-sm font-semibold block mb-2">Our Offerings</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-coffee-950">手沖精品與主廚經典</h2>
+                </div>
+                
+                <!-- Filter Tabs -->
+                <div class="flex flex-wrap gap-2">
+                    <button @click="selectedCategory = 'brunch'" 
+                            :class="selectedCategory === 'brunch' ? 'bg-coffee-800 text-white' : 'bg-coffee-100 text-coffee-800 hover:bg-coffee-200'"
+                            class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-300">
+                        經典輕食早午餐
+                    </button>
+                    <button @click="selectedCategory = 'coffee'" 
+                            :class="selectedCategory === 'coffee' ? 'bg-coffee-800 text-white' : 'bg-coffee-100 text-coffee-800 hover:bg-coffee-200'"
+                            class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-300">
+                        職人手沖咖啡
+                    </button>
+                    <button @click="selectedCategory = 'dessert'" 
+                            :class="selectedCategory === 'dessert' ? 'bg-coffee-800 text-white' : 'bg-coffee-100 text-coffee-800 hover:bg-coffee-200'"
+                            class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-300">
+                        法式精緻甜點
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Grid (Filtered by alpine.js selectedCategory) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Brunch Item 1 -->
+                <div x-show="selectedCategory === 'brunch'" class="group bg-coffee-50 rounded-3xl overflow-hidden border border-coffee-200/50 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=600&q=80" 
+                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" 
+                             alt="鮭魚松露水波蛋"
+                             onerror="this.src='https://placehold.co/600x400/F3EFE6/5A4027?text=Brunch'">
+                        <span class="absolute top-4 right-4 bg-accent-terracotta text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">人氣第一</span>
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-serif text-lg font-bold text-coffee-950">煙燻挪威鮭魚松露水波蛋</h3>
+                            <span class="font-serif text-xl font-bold text-accent-terracotta">$340</span>
+                        </div>
+                        <p class="text-xs text-coffee-600 font-light leading-relaxed">
+                            低溫煙燻挪威三文魚，佐以初榨橄欖油涼拌嫩菠菜，點綴濃郁黑松露荷蘭醬與水波蛋。
+                        </p>
+                        <div class="border-t border-coffee-200/60 pt-4 flex justify-between items-center text-xs">
+                            <span class="text-coffee-600"><i class="fa-solid fa-heart text-accent-terracotta mr-1"></i> 98% 饕客推薦</span>
+                            <button @click="plateBread='sourdough'; plateProtein='salmon'; plateSide='egg'; document.getElementById('plate-builder').scrollIntoView();" class="text-coffee-800 font-semibold hover:text-accent-terracotta transition-colors flex items-center gap-1">
+                                一鍵拼盤化 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Brunch Item 2 -->
+                <div x-show="selectedCategory === 'brunch'" class="group bg-coffee-50 rounded-3xl overflow-hidden border border-coffee-200/50 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1603046891744-1f76eb10aec1?auto=format&fit=crop&w=600&q=80" 
+                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" 
+                             alt="法式炙烤酪梨吐司"
+                             onerror="this.src='https://placehold.co/600x400/F3EFE6/5A4027?text=Brunch'">
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-serif text-lg font-bold text-coffee-950">法式香煎炙烤酪梨吐司</h3>
+                            <span class="font-serif text-xl font-bold text-accent-terracotta">$310</span>
+                        </div>
+                        <p class="text-xs text-coffee-600 font-light leading-relaxed">
+                            嚴選烘烤發酵酸種，鋪上滿滿鮮切酪梨，綴以菲達起司與自家烘製櫻桃番茄。
+                        </p>
+                        <div class="border-t border-coffee-200/60 pt-4 flex justify-between items-center text-xs">
+                            <span class="text-coffee-600"><i class="fa-solid fa-seedling text-green-600 mr-1"></i> 全素可調配</span>
+                            <button @click="plateBread='sourdough'; plateProtein='chicken'; plateSide='avocado'; document.getElementById('plate-builder').scrollIntoView();" class="text-coffee-800 font-semibold hover:text-accent-terracotta transition-colors flex items-center gap-1">
+                                一鍵拼盤化 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Brunch Item 3 -->
+                <div x-show="selectedCategory === 'brunch'" class="group bg-coffee-50 rounded-3xl overflow-hidden border border-coffee-200/50 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80" 
+                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" 
+                             alt="厚切無骨牛小排煎盤"
+                             onerror="this.src='https://placehold.co/600x400/F3EFE6/5A4027?text=Brunch'">
+                        <span class="absolute top-4 right-4 bg-coffee-800 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">老饕首選</span>
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-serif text-lg font-bold text-coffee-950">頂級無骨牛小排佐香草菇</h3>
+                            <span class="font-serif text-xl font-bold text-accent-terracotta">$460</span>
+                        </div>
+                        <p class="text-xs text-coffee-600 font-light leading-relaxed">
+                            嚴選冷藏熟成牛小排煎至黃金比例，搭配牛油香煎迷迭香野菇與楓糖法式可頌。
+                        </p>
+                        <div class="border-t border-coffee-200/60 pt-4 flex justify-between items-center text-xs">
+                            <span class="text-coffee-600"><i class="fa-solid fa-fire text-orange-500 mr-1"></i> 頂級主廚鐵板工藝</span>
+                            <button @click="plateBread='croissant'; plateProtein='beef'; plateSide='truffle'; document.getElementById('plate-builder').scrollIntoView();" class="text-coffee-800 font-semibold hover:text-accent-terracotta transition-colors flex items-center gap-1">
+                                一鍵拼盤化 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coffee Item 1 -->
+                <div x-show="selectedCategory === 'coffee'" class="group bg-coffee-50 rounded-3xl overflow-hidden border border-coffee-200/50 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=600&q=80" 
+                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" 
+                             alt="單一產區耶加雪菲"
+                             onerror="this.src='https://placehold.co/600x400/F3EFE6/5A4027?text=Yirgacheffe'">
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-serif text-lg font-bold text-coffee-950">耶加雪菲 / 日曬 G1</h3>
+                            <span class="font-serif text-xl font-bold text-accent-terracotta">$180</span>
+                        </div>
+                        <p class="text-xs text-coffee-600 font-light leading-relaxed">
+                            前調洋溢著白茉莉、鮮甜柑橘氣息，中後段帶有細緻的大吉嶺紅茶感與蜜桃甜感。
+                        </p>
+                        <div class="border-t border-coffee-200/60 pt-4 flex justify-between items-center text-xs">
+                            <span class="text-coffee-600"><i class="fa-solid fa-droplet text-blue-500 mr-1"></i> 淺烘焙 · 精品手沖</span>
+                            <a href="#drip-game" class="text-coffee-800 font-semibold hover:text-accent-terracotta transition-colors">虛擬沖煮 <i class="fa-solid fa-circle-play"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coffee Item 2 -->
+                <div x-show="selectedCategory === 'coffee'" class="group bg-coffee-50 rounded-3xl overflow-hidden border border-coffee-200/50 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80" 
+                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" 
+                             alt="藝妓莊園手沖"
+                             onerror="this.src='https://placehold.co/600x400/F3EFE6/5A4027?text=Geisha'">
+                        <span class="absolute top-4 right-4 bg-coffee-800 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">限量供應</span>
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-serif text-lg font-bold text-coffee-950">巴拿馬波奎特 翡翠莊園 藝妓</h3>
+                            <span class="font-serif text-xl font-bold text-accent-terracotta">$280</span>
+                        </div>
+                        <p class="text-xs text-coffee-600 font-light leading-relaxed">
+                            經典的佛手柑、香檸檬優雅酸度，伴隨玫瑰花香、香草與極其乾淨的糖漿甜感。
+                        </p>
+                        <div class="border-t border-coffee-200/60 pt-4 flex justify-between items-center text-xs">
+                            <span class="text-coffee-600"><i class="fa-solid fa-award text-amber-500 mr-1"></i> 世界大賽冠軍選豆</span>
+                            <a href="#drip-game" class="text-coffee-800 font-semibold hover:text-accent-terracotta transition-colors">虛擬沖煮 <i class="fa-solid fa-circle-play"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coffee Item 3 -->
+                <div x-show="selectedCategory === 'coffee'" class="group bg-coffee-50 rounded-3xl overflow-hidden border border-coffee-200/50 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80" 
+                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" 
+                             alt="澳式經典 Flat White"
+                             onerror="this.src='https://placehold.co/600x400/F3EFE6/5A4027?text=Flat+White'">
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-serif text-lg font-bold text-coffee-950">澳式極簡小白咖啡 Flat White</h3>
+                            <span class="font-serif text-xl font-bold text-accent-terracotta">$150</span>
+                        </div>
+                        <p class="text-xs text-coffee-600 font-light leading-relaxed">
+                            採用中深烘焙自家配方豆，融合天鵝絨般綿密的細緻微乳泡，每一口都是奶香與黑巧的碰撞。
+                        </p>
+                        <div class="border-t border-coffee-200/60 pt-4 flex justify-between items-center text-xs">
+                            <span class="text-coffee-600"><i class="fa-solid fa-mug-hot text-coffee-600 mr-1"></i> 黃金厚度奶泡層</span>
+                            <a href="#drip-game" class="text-coffee-800 font-semibold hover:text-accent-terracotta transition-colors">虛擬沖煮 <i class="fa-solid fa-circle-play"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dessert Item 1 -->
+                <div x-show="selectedCategory === 'dessert'" class="group bg-coffee-50 rounded-3xl overflow-hidden border border-coffee-200/50 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80" 
+                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" 
+                             alt="法式可麗露"
+                             onerror="this.src='https://placehold.co/600x400/F3EFE6/5A4027?text=Caneles'">
+                        <span class="absolute top-4 right-4 bg-accent-terracotta text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">秒殺必點</span>
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-serif text-lg font-bold text-coffee-950">焦糖波本威士忌可麗露</h3>
+                            <span class="font-serif text-xl font-bold text-accent-terracotta">$90</span>
+                        </div>
+                        <p class="text-xs text-coffee-600 font-light leading-relaxed">
+                            香脆的深色焦糖外殼，包裹著濕潤柔軟、散發大溪地香草籽與頂級波本威士忌香氣的內餡。
+                        </p>
+                        <div class="border-t border-coffee-200/60 pt-4 flex justify-between items-center text-xs">
+                            <span class="text-coffee-600"><i class="fa-solid fa-martini-glass-citron text-amber-600 mr-1"></i> 含極微量酒香提味</span>
+                            <button @click="bookingModalOpen = true" class="text-coffee-800 font-semibold hover:text-accent-terracotta transition-colors">立即預約訂位</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dessert Item 2 -->
+                <div x-show="selectedCategory === 'dessert'" class="group bg-coffee-50 rounded-3xl overflow-hidden border border-coffee-200/50 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80" 
+                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" 
+                             alt="小山園抹茶戚風"
+                             onerror="this.src='https://placehold.co/600x400/F3EFE6/5A4027?text=Matcha+Cake'">
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-serif text-lg font-bold text-coffee-950">靜岡丸山園濃抹茶戚風</h3>
+                            <span class="font-serif text-xl font-bold text-accent-terracotta">$190</span>
+                        </div>
+                        <p class="text-xs text-coffee-600 font-light leading-relaxed">
+                            入口即化的超柔軟戚風蛋糕體，淋上頂級抹茶奶霜與炙燒手工黑糖，濃郁回甘。
+                        </p>
+                        <div class="border-t border-coffee-200/60 pt-4 flex justify-between items-center text-xs">
+                            <span class="text-coffee-600"><i class="fa-solid fa-leaf text-green-700 mr-1"></i> 日本空運特級抹茶粉</span>
+                            <button @click="bookingModalOpen = true" class="text-coffee-800 font-semibold hover:text-accent-terracotta transition-colors">立即預約訂位</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dessert Item 3 -->
+                <div x-show="selectedCategory === 'dessert'" class="group bg-coffee-50 rounded-3xl overflow-hidden border border-coffee-200/50 shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1506084868230-bb9d95c24759?auto=format&fit=crop&w=600&q=80" 
+                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" 
+                             alt="法式莓果千層"
+                             onerror="this.src='https://placehold.co/600x400/F3EFE6/5A4027?text=Strawberry+Cake'">
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-serif text-lg font-bold text-coffee-950">法式香草卡士達莓果千層</h3>
+                            <span class="font-serif text-xl font-bold text-accent-terracotta">$220</span>
+                        </div>
+                        <p class="text-xs text-coffee-600 font-light leading-relaxed">
+                            純手工煎製24層超薄極致餅皮，層層鋪滿大溪地香草莢卡士達醬與當季大湖草莓。
+                        </p>
+                        <div class="border-t border-coffee-200/60 pt-4 flex justify-between items-center text-xs">
+                            <span class="text-coffee-600"><i class="fa-solid fa-ice-cream text-pink-500 mr-1"></i> 當季限量水果</span>
+                            <button @click="bookingModalOpen = true" class="text-coffee-800 font-semibold hover:text-accent-terracotta transition-colors">立即預約訂位</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- BRAND PHILOSOPHY / ATMOSPHERE (STORY) -->
+    <section id="concept" class="py-24 bg-coffee-100 overflow-hidden relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <!-- Visual Storytelling (Left) -->
+                <div class="space-y-6 relative">
+                    <!-- Overlapping image grid with a classy layout -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-4">
+                            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=500&q=80" 
+                                 class="rounded-3xl object-cover h-64 w-full shadow-lg border-2 border-white" 
+                                 alt="暖色系咖啡館內景"
+                                 onerror="this.src='https://placehold.co/400x500/E6DCC8/5A4027?text=Warm+Interior'">
+                            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=500&q=80" 
+                                 class="rounded-3xl object-cover h-40 w-full shadow-lg border-2 border-white" 
+                                 alt="職人咖啡拉花"
+                                 onerror="this.src='https://placehold.co/400x300/E6DCC8/5A4027?text=Latte+Art'">
+                        </div>
+                        <div class="pt-10 space-y-4">
+                            <img src="https://images.unsplash.com/photo-1506084868230-bb9d95c24759?auto=format&fit=crop&w=500&q=80" 
+                                 class="rounded-3xl object-cover h-40 w-full shadow-lg border-2 border-white" 
+                                 alt="香煎舒肥早午餐"
+                                 onerror="this.src='https://placehold.co/400x300/E6DCC8/5A4027?text=Brunch+Platter'">
+                            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80" 
+                                 class="rounded-3xl object-cover h-64 w-full shadow-lg border-2 border-white" 
+                                 alt="歐式法包烘焙"
+                                 onerror="this.src='https://placehold.co/400x500/E6DCC8/5A4027?text=Artisanal+Baking'">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text Narrative (Right) -->
+                <div class="space-y-8">
+                    <span class="text-accent-olive uppercase tracking-widest text-sm font-semibold block">Craft & Soul</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-coffee-950">在陽光曬落的午後，<br>與靈魂深度對話</h2>
+                    
+                    <p class="text-coffee-800 leading-relaxed font-light">
+                        「AURA」代表著光芒與獨一無二的氣場。我們拒絕流水線式的餐飲，從烘豆到麵包發酵，每道工序都遵循自然時間的魔法。
+                    </p>
+
+                    <div class="space-y-6">
+                        <!-- Point 1 -->
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-full bg-accent-terracotta/10 flex items-center justify-center text-accent-terracotta shrink-0">
+                                <i class="fa-solid fa-wheat-awn"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-serif font-bold text-coffee-950 text-base">天然酵母·低溫12h發酵酸種</h4>
+                                <p class="text-xs text-coffee-600 mt-1">僅使用純水、麵粉與自家培育活性酵母，慢火烘烤，香Q好消化、富含天然麥香。</p>
+                            </div>
+                        </div>
+
+                        <!-- Point 2 -->
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-full bg-accent-olive/10 flex items-center justify-center text-accent-olive shrink-0">
+                                <i class="fa-solid fa-handshake"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-serif font-bold text-coffee-950 text-base">公平貿易與單一產區契作豆</h4>
+                                <p class="text-xs text-coffee-600 mt-1">與非洲、中南美洲莊園主直接建立夥伴關係，提供產地透明、對環境友善的莊園精品。</p>
+                            </div>
+                        </div>
+
+                        <!-- Point 3 -->
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-full bg-coffee-800/10 flex items-center justify-center text-coffee-800 shrink-0">
+                                <i class="fa-solid fa-earth-asia"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-serif font-bold text-coffee-950 text-base">碳中和與永續餐桌理念</h4>
+                                <p class="text-xs text-coffee-600 mt-1">全店不提供一次性塑料，食材皆採用80公里內在地有機食材，為地球與身體減輕負擔。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOCIAL PROOF & TESTIMONIALS SECTION -->
+    <section id="reviews" class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-20">
+                <span class="text-accent-terracotta uppercase tracking-widest text-sm font-semibold block mb-2">Real Stories</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-coffee-950 mb-6">饕客與咖啡師的共同推薦</h2>
+                <p class="text-coffee-600 font-light text-sm">
+                    每週有超過上千位講究質感生活的顧客在 AURA 駐足，感謝他們將生命中最溫煦的清晨留給了我們。
+                </p>
+            </div>
+
+            <!-- Review Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Review Card 1 -->
+                <div class="bg-coffee-50 p-8 rounded-3xl border border-coffee-200/40 relative shadow-md hover:-translate-y-1 transition-transform duration-300">
+                    <div class="flex gap-1 text-amber-500 mb-4 text-xs">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-sm text-coffee-800 font-light leading-relaxed mb-6 italic">
+                        「這是我吃過最美味的煙燻鮭魚酸種！麵包的外皮焦脆、內部卻帶有Q彈的水分，配上手沖耶加雪菲的柑橘香，整個早晨都被溫柔治癒了。」
+                    </p>
+                    <div class="flex items-center gap-3 border-t border-coffee-200/60 pt-4">
+                        <div class="w-10 h-10 rounded-full bg-coffee-300 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="顧客 Emily" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h4 class="font-serif font-bold text-coffee-950 text-sm">Emily Huang</h4>
+                            <span class="text-[10px] text-coffee-500">資深美學生活雜誌編輯</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Card 2 -->
+                <div class="bg-coffee-50 p-8 rounded-3xl border border-coffee-200/40 relative shadow-md hover:-translate-y-1 transition-transform duration-300">
+                    <div class="flex gap-1 text-amber-500 mb-4 text-xs">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-sm text-coffee-800 font-light leading-relaxed mb-6 italic">
+                        「身為一名專業咖啡烘焙師，我非常佩服他們的出杯穩定度。水溫與注水節奏完全是神級標準。藝妓咖啡的佛手柑花香被表現得淋漓盡致。」
+                    </p>
+                    <div class="flex items-center gap-3 border-t border-coffee-200/60 pt-4">
+                        <div class="w-10 h-10 rounded-full bg-coffee-300 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="顧客 Alan" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h4 class="font-serif font-bold text-coffee-950 text-sm">Alan Cheng</h4>
+                            <span class="text-[10px] text-coffee-500">獨立咖啡烘焙主理人</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Card 3 -->
+                <div class="bg-coffee-50 p-8 rounded-3xl border border-coffee-200/40 relative shadow-md hover:-translate-y-1 transition-transform duration-300">
+                    <div class="flex gap-1 text-amber-500 mb-4 text-xs">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-sm text-coffee-800 font-light leading-relaxed mb-6 italic">
+                        「我太愛他們官網的餐盤Builder了，去店裡前就能自由客製卡路里。在店裡的擺盤和網頁上一模一樣精緻，這種細節與氛圍感絕無僅有！」
+                    </p>
+                    <div class="flex items-center gap-3 border-t border-coffee-200/60 pt-4">
+                        <div class="w-10 h-10 rounded-full bg-coffee-300 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80" alt="顧客 Vivi" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h4 class="font-serif font-bold text-coffee-950 text-sm">Vivi Chang</h4>
+                            <span class="text-[10px] text-coffee-500">知名美食 Vlogger</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER WITH LOCATION & MOCK MAP -->
+    <footer class="bg-coffee-950 text-coffee-100 pt-20 pb-10 relative overflow-hidden border-t border-coffee-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-16">
+                
+                <!-- Logo & Philosophy (Left) -->
+                <div class="lg:col-span-4 space-y-6">
+                    <h3 class="font-serif text-3xl font-extrabold tracking-widest text-white">AURA</h3>
+                    <p class="text-xs text-coffee-400 leading-relaxed font-light">
+                        我們用對手沖咖啡的極致苛求、對輕食早午餐的美學雕琢，在晨光降臨的時刻，為您獻上溫暖身心的感官聖殿。
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-9 h-9 rounded-full bg-coffee-900 hover:bg-accent-terracotta flex items-center justify-center transition-colors text-sm"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-9 h-9 rounded-full bg-coffee-900 hover:bg-accent-terracotta flex items-center justify-center transition-colors text-sm"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="w-9 h-9 rounded-full bg-coffee-900 hover:bg-accent-terracotta flex items-center justify-center transition-colors text-sm"><i class="fa-brands fa-line"></i></a>
+                    </div>
+                </div>
+
+                <!-- Open times & Info (Center) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <h4 class="font-serif text-lg font-bold text-white tracking-wider border-b border-coffee-800 pb-2">空間資訊</h4>
+                    <ul class="space-y-2 text-xs text-coffee-300 font-light">
+                        <li><span class="font-bold text-white">營業時間：</span>每日 08:00 - 18:00 (最後點餐 17:00)</li>
+                        <li><span class="font-bold text-white">店鋪地址：</span>台北市大安區青田街光影特區 108 號</li>
+                        <li><span class="font-bold text-white">聯絡熱線：</span>(02) 2765-4321</li>
+                        <li><span class="font-bold text-white">店鋪信箱：</span>hello@auracafebrunch.com</li>
+                    </ul>
+                </div>
+
+                <!-- Instant Booking / Newsletter (Right) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <h4 class="font-serif text-lg font-bold text-white tracking-wider border-b border-coffee-800 pb-2">獲取最新手沖豆情報</h4>
+                    <p class="text-xs text-coffee-400 font-light">訂閱我們的電子通訊，搶先獲取季節限量莊園藝妓豆到貨通知及專屬九折活動碼。</p>
+                    
+                    <form @submit.prevent="showSuccessToast=true; toastMessage='訂閱成功！感謝您成為 AURA 咖啡之友。'" class="flex gap-2">
+                        <input type="email" placeholder="輸入您的電子信箱" required class="bg-coffee-900 border border-coffee-800 rounded-full px-4 py-2.5 text-xs text-white w-full focus:outline-none focus:border-accent-terracotta">
+                        <button type="submit" class="bg-accent-terracotta text-white text-xs px-5 py-2.5 rounded-full hover:bg-accent-terracotta/90 transition-colors shrink-0 font-bold">訂閱</button>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- Bottom Credits -->
+            <div class="border-t border-coffee-900 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-coffee-500 font-light">
+                <p>© 2026 AURA Café & BRUNCH. All rights reserved. 網頁設計由極致美學團隊打造。</p>
+                <div class="flex gap-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition-colors">隱私權政策</a>
+                    <a href="#" class="hover:text-white transition-colors">定位須知</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE RESERVATION MODAL -->
+    <div x-show="bookingModalOpen" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-coffee-950/75 blur-backdrop">
+        
+        <!-- Modal Container -->
+        <div @click.away="bookingModalOpen = false" 
+             x-show="bookingModalOpen"
+             x-transition:enter="transition ease-out duration-300 transform"
+             x-transition:enter-start="opacity-0 scale-95 translate-y-4"
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-200 transform"
+             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+             x-transition:leave-end="opacity-0 scale-95 translate-y-4"
+             class="bg-coffee-50 text-coffee-950 w-full max-w-xl rounded-[2.5rem] shadow-2xl overflow-hidden border border-coffee-200">
+            
+            <!-- Modal Header -->
+            <div class="relative h-44 bg-coffee-900 text-white flex items-center justify-center">
+                <!-- Overlay picture -->
+                <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80" 
+                     class="absolute inset-0 w-full h-full object-cover opacity-30" 
+                     alt="Cafe Interior"
+                     onerror="this.src='https://placehold.co/600x200/2A1D13/FAF6EF?text=AURA+Cafe'">
+                <div class="relative z-10 text-center space-y-1">
+                    <span class="text-xs uppercase tracking-widest text-accent-terracotta font-bold">Reserving A Seat</span>
+                    <h3 class="font-serif text-3xl font-bold">預約您的感官席位</h3>
+                    <p class="text-xs text-coffee-200">享用為您量身打造的手作精品拼盤</p>
+                </div>
+                <button @click="bookingModalOpen = false" class="absolute top-4 right-4 text-white hover:text-accent-terracotta transition-colors w-8 h-8 rounded-full bg-black/40 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Booking Form -->
+            <form @submit.prevent="bookingModalOpen = false; showSuccessToast = true; toastMessage = '訂位成功！我們已發送確認簡訊至您的手機。';" 
+                  class="p-6 sm:p-8 space-y-5">
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Date -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-coffee-600 font-bold mb-2">預約日期</label>
+                        <input type="date" required class="w-full bg-white border border-coffee-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-accent-terracotta">
+                    </div>
+                    <!-- Time -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-coffee-600 font-bold mb-2">預約時段</label>
+                        <select required class="w-full bg-white border border-coffee-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-accent-terracotta">
+                            <option value="08:00">08:00 (晨光首班)</option>
+                            <option value="10:00">10:00 (人氣熱門)</option>
+                            <option value="12:00">12:00 (悠閒午餐)</option>
+                            <option value="14:00">14:00 (經典午茶)</option>
+                            <option value="16:00">16:00 (日落微風)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- People Count -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-coffee-600 font-bold mb-2">大人人數</label>
+                        <select required class="w-full bg-white border border-coffee-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-accent-terracotta">
+                            <option value="1">1 位</option>
+                            <option value="2" selected>2 位</option>
+                            <option value="3">3 位</option>
+                            <option value="4">4 位</option>
+                            <option value="5+">5 位以上 (享包場規劃)</option>
+                        </select>
+                    </div>
+                    <!-- Custom Plate Pre-Order option -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-coffee-600 font-bold mb-2">客製餐盤預約</label>
+                        <select class="w-full bg-white border border-coffee-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-accent-terracotta">
+                            <option value="yes" selected>預定剛才搭配的客製拼盤</option>
+                            <option value="no">現場翻閱實體菜單</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Customer Details -->
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-coffee-600 font-bold mb-2">貴賓大名</label>
+                    <input type="text" placeholder="例如：黃小姐" required class="w-full bg-white border border-coffee-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-accent-terracotta">
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-coffee-600 font-bold mb-2">聯絡電話</label>
+                    <input type="tel" placeholder="例如：0912-345-678" required class="w-full bg-white border border-coffee-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-accent-terracotta">
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="w-full bg-accent-olive text-white font-bold py-4 rounded-2xl shadow-lg hover:bg-accent-terracotta transition-colors duration-300 tracking-wider">
+                    確認送出並預定席位 <i class="fa-solid fa-circle-check ml-1.5"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DYNAMIC TOAST NOTIFICATION -->
+    <div x-show="showSuccessToast" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:translate-x-4"
+         x-transition:enter-end="opacity-100 translate-y-0 sm:translate-x-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed bottom-6 right-6 z-50 bg-coffee-950 text-white px-6 py-4 rounded-2xl shadow-2xl border border-coffee-800 flex items-center gap-3"
+         style="display: none;">
+        <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white shrink-0">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <div>
+            <p class="text-sm font-semibold" x-text="toastMessage">操作成功</p>
+        </div>
+        <button @click="showSuccessToast = false" class="text-coffee-400 hover:text-white ml-2 text-xs">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <!-- Auto-dismiss toast -->
+        <span x-init="$watch('showSuccessToast', value => { if (value) setTimeout(() => showSuccessToast = false, 4000) })"></span>
+    </div>
+
+</body>
+</html>
